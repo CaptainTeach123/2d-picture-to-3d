@@ -3,7 +3,7 @@
 Lessons from real render projects, written for whoever runs the next render (mostly Claude). Each line comes from
 something that went wrong or was measured on a project, not from general advice.
 
-Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C]** Cliff House, **[N]** The Starry Night, **[M]** Impression, Sunrise, **[T]** Candy cane trophy (3D print), **[B]** Basketball score display (3D print), **[K]** Kansas Jayhawks score display (3D print).
+Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C]** Cliff House, **[N]** The Starry Night, **[M]** Impression, Sunrise, **[T]** Candy cane trophy (3D print), **[B]** Basketball score display (3D print), **[K]** Kansas Jayhawks score display (3D print), **[F]** College football LED matrix scoreboard.
 
 - Read **Preflight** before every render.
 - Read **Review** after every render.
@@ -203,6 +203,7 @@ Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C
 - To show a web page's real output on a modelled screen, capture it at the device's resolution with a headless browser, and launch it from PowerShell (Start-Process -Wait), not Git Bash. From Git Bash, Edge exited 0 and wrote no file, with `--headless` and `--headless=new` alike, after working once; the same flags from PowerShell wrote the 1340 x 800 capture every time. Give each run a fresh `--user-data-dir`, and check the file exists before rendering with it. [K]
 - To capture a canvas page that draws images from other sites (team logos), load them with `crossOrigin = 'anonymous'` in a capture-only copy of the page, read the canvas with `toDataURL` in a browser that can reach the data, and post it to a local server. A canvas that has drawn one image without CORS stays locked for good, so swapping the images afterwards failed. Headless Edge started from a sandboxed shell could not reach ESPN at all, and the browser pane's zoom crops were neither 1:1 with page pixels nor bigger than 800 x 600, so stitching them was no good either. [K]
 - A hidden browser pane stops a page's `requestAnimationFrame` loop, and canvas captures came out solid black with no error. Call the page's draw functions yourself right before reading the canvas, and check every capture isn't blank before using it. [K]
+- Pillow merges identical consecutive frames when it saves a GIF, adding up their durations. A 60 s preview of about 750 frames came back as 100, so sampling every 25th frame saw 4 moments instead of 24. Sample a preview GIF by each frame's `duration`, or keep the frames in memory. [F]
 - Chain build and render steps so a failure stops the chain. [N]
 - Black patches with straight edges on stacked transparent surfaces in EEVEE (dithered) were depth ties, not textures: strokes 0.1 micron apart. Keep overlapping pieces at least 10 microns apart and narrow the camera clip range around the subject. 3,025 black pixels fell to 80. [N]
 - To find what a black patch is, swap one thing per render: canvas to magenta, world to green, colour to constant. It took 3 renders to rule out all three, then a list of the quads over the spot showed the tie. [N]
