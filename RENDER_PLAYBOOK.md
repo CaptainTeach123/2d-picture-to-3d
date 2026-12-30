@@ -3,7 +3,7 @@
 Lessons from real render projects, written for whoever runs the next render (mostly Claude). Each line comes from
 something that went wrong or was measured on a project, not from general advice.
 
-Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C]** Cliff House, **[N]** The Starry Night, **[M]** Impression, Sunrise, **[T]** Candy cane trophy (3D print), **[B]** Basketball score display (3D print), **[K]** Kansas Jayhawks score display (3D print), **[F]** College football LED matrix scoreboard.
+Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C]** Cliff House, **[N]** The Starry Night, **[M]** Impression, Sunrise, **[T]** Candy cane trophy (3D print), **[B]** Basketball score display (3D print), **[K]** Kansas Jayhawks score display (3D print), **[F]** College football LED matrix scoreboard, **[G]** The Long Night (game models).
 
 - Read **Preflight** before every render.
 - Read **Review** after every render.
@@ -78,6 +78,9 @@ Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C
 - Displace with an IMAGE texture and LOCAL coordinates streaks on steep faces; use 3D textures. [S2]
 - SUBSURF on 300k-triangle canopy meshes crashed Blender 5.2 render evaluation; build the density into the mesh. [S2]
 - Blender 5.2 geometry-nodes modifier inputs are `md.properties.inputs.Socket_N.value`, numbered from 0, not the interface default. [C]
+- An image-to-3D creature generated straight at 3,500 faces lost its teeth and turned its skull into a beak. Generate at full detail, fix the shape, then decimate (14,000 triangles) and bake colour and normals: teeth and wrinkles survived. [G]
+- Weld a GLB before decimating it. Its vertices are split along UV seams, so the decimated skin opened into cracks; merging by distance (1,040,833 to 941,399 vertices) closed every one. [G]
+- When reshaping a head by its distance along the body, limit it by height as well. Forward-reaching paws sat below the head and were stretched with it. [G]
 
 ## Printable models
 
@@ -218,7 +221,7 @@ Tags: **[W]** Windsor Hotel, **[S1]** Stahl House, **[S2]** Stahl House v2, **[C
 - float32 means over a whole frame drift by several levels, which faked a colour error on the first frame. Use float64 for statistics. [M]
 - A whole-image FFT smears canvas weave peaks because the weave drifts across the canvas. Read the peaks from tiles. [M]
 - Decode huge JPEGs at reduced scale with PIL `draft`: a 696 MB scan decoded at 1/4 scale in 6 s. It stops at the nearest power of 2, so resize after it if the size matters. [N]
-- If background renders FINISHED but write nothing, or `import idna` fails, check the install: files had gone missing from the Blender folder, with a cleanup tool the suspected cause. [S2]
+- If background renders FINISHED but write nothing, or `import idna` fails, check the install: files had gone missing from the Blender folder, with a cleanup tool the suspected cause. [S2] Missing standard-library files (`logging/__init__.py`) also break the glTF importer. A script can lend a copy: put it first on `sys.path` and drop `logging` from `sys.modules` before importing. [G]
 - StableGen multi-view runs need free RAM, and its scenes carry an empty compositor tree: set `scene.render.use_compositing = False`. [S2]
 
 ## Animating a painting
